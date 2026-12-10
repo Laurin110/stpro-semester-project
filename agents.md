@@ -31,4 +31,5 @@ Dies ist ein Structured-Programming-Projekt im ersten Semester. Der Code muss vo
 - `readme.md` beschreibt das Projekt, den tatsächlichen Entwicklungsstand und den Autor Laurin Kranewitter.
 - `features.md` enthält nummerierte Funktionen. Geplante und implementierte Funktionen klar unterscheiden und den Status mit jeder Umsetzung aktualisieren.
 - Vor Abschluss einer Codeänderung kompilieren und relevante Spielabläufe prüfen, insbesondere ungültige Eingaben, Vorratsverbrauch, Tageswechsel sowie Sieg und Niederlage.
-- Aktueller Auftrag: nur Dokumentationsdateien erstellen. Java-Code erst nach einem entsprechenden weiteren Auftrag implementieren.
+- Regelwerte (Kosten, Wirkungen, Grenzen) nur als benannte Konstanten in `GameData.java` pflegen; Menü- und Regeltexte lesen diese Konstanten.
+- Nach Änderungen `tests/GameChecks.java` ergänzen und ausführen; der optionale Konsolentest `tests/playthrough.py` muss weiterhin bestehen.
