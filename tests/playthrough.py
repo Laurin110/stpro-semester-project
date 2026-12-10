@@ -11,8 +11,38 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 java_home = os.environ.get("JAVA_HOME", "")
 java = str(Path(java_home) / "bin" / "java") if java_home else shutil.which("java")
+LOCATIONS = ["Wohnung", "Prater", "Supermarkt", "Apotheke",
+             "FH Technikum Wien", "Donauinsel", "Westbahnhof"]
 if not java:
     raise SystemExit("Java fehlt: JAVA_HOME setzen oder java im PATH bereitstellen.")
+
+
+def choose_action(block):
+    """Einfache Versorgungsstrategie; liefert Menueantwort und Reiseziel."""
+    health, energy, hunger, thirst = map(int, re.findall(r"\] (\d+)/100", block))
+    food, water, medicine = map(int, re.search(
+        r"Vorrat: Nahrung (\d+) \| Wasser (\d+) \| Medizin (\d+)", block).groups())
+    assert all(0 <= value <= 100 for value in (health, energy, hunger, thirst))
+    assert all(0 <= value <= 10 for value in (food, water, medicine))
+    loot = int(re.search(r"Noch (\d+) von 2 Funden", block).group(1))
+    location = re.search(r"ORT: (.+)", block).group(1).strip()
+    last_day = "Tag 5 von 5" in block
+    if thirst >= 40 and water:
+        return "4", ""
+    if hunger >= 45 and food:
+        return "3", ""
+    if (health <= 70 or "VERLETZT" in block) and medicine:
+        return "5", ""
+    if energy < 12:
+        return "6", ""
+    if last_day and location != "Westbahnhof":
+        return "2", "7"
+    if food < 4 or water < 5:
+        if loot > 0:
+            return "1", ""
+        current = LOCATIONS.index(location)
+        return "2", str((current + 1) % len(LOCATIONS) + 1)
+    return "6", ""
 
 
 def play(seed, strategy):
@@ -24,6 +54,7 @@ def play(seed, strategy):
     transcript = ""
     block = ""
     turns = 0
+    destination = "2"
     try:
         while True:
             char = process.stdout.read(1)
@@ -34,33 +65,19 @@ def play(seed, strategy):
             if not block.endswith("Deine Wahl: "):
                 continue
             turns += 1
-            if turns > 400:
+            if turns > 600:
                 raise AssertionError("Spiel kommt nicht zum Ende")
             if "VIENNA: BLACKOUT" in block:
                 answer = "1"
+            elif "REISEZIEL" in block:
+                answer = destination
             elif "WAS TUST DU?" in block:
                 if strategy == "lose":
                     answer = "6"
                 else:
-                    health, energy, hunger, thirst = map(int, re.findall(r"\] (\d+)/100", block))
-                    food, water, medicine = map(int, re.search(
-                        r"Vorrat: Nahrung (\d+) \| Wasser (\d+) \| Medizin (\d+)", block).groups())
-                    assert all(0 <= value <= 100 for value in (health, energy, hunger, thirst))
-                    assert all(0 <= value <= 10 for value in (food, water, medicine))
-                    if thirst >= 40 and water:
-                        answer = "4"
-                    elif hunger >= 45 and food:
-                        answer = "3"
-                    elif health <= 70 and medicine:
-                        answer = "5"
-                    elif energy < 12:
-                        answer = "6"
-                    elif food < 4 or water < 5:
-                        answer = "1"
-                    else:
-                        answer = "6"
+                    answer, destination = choose_action(block)
             else:
-                answer = "2"  # Ereignisangebot ablehnen.
+                answer = "2"  # Ereignis: zweite Antwort waehlen.
             process.stdin.write(answer + "\n")
             process.stdin.flush()
             block = ""
@@ -84,8 +101,8 @@ for seed in range(10):
     result = play(seed, "survive")
     if "SIEG -" in result:
         wins += 1
-        assert "TAGESWECHSEL: TAG 5" in result
-        assert "TAG 6" not in result and "NIEDERLAGE" not in result
+        assert "TAG 5 VON 5" in result
+        assert "TAG 6 VON" not in result and "NIEDERLAGE" not in result
     else:
         assert "NIEDERLAGE" in result
 assert wins > 0, "Keine Rettung in zehn reproduzierbaren Spielablaeufen"

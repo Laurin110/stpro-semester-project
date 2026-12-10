@@ -1,7 +1,7 @@
 import java.util.Random;
 
 public class GameEvents {
-    static final int GENERAL_EVENT_COUNT = 8;
+    static final int GENERAL_EVENT_COUNT = 15;
 
     // Fragen fuer das Quiz an der FH. Die richtige Antwort ist die Nummer 1, 2 oder 3.
     static final String[] QUIZ_QUESTIONS = {
@@ -31,6 +31,14 @@ public class GameEvents {
         System.out.println("1 - " + yesText);
         System.out.println("2 - " + noText);
         return ConsoleUi.readChoice(1, 2) == 1;
+    }
+
+    // Zeigt drei Antworten an und gibt die gewaehlte Nummer zurueck.
+    static int chooseOption(String first, String second, String third) {
+        System.out.println("1 - " + first);
+        System.out.println("2 - " + second);
+        System.out.println("3 - " + third);
+        return ConsoleUi.readChoice(1, 3);
     }
 
     static void showEvent(GameState state, int event, Random random) {
@@ -106,6 +114,62 @@ public class GameEvents {
                 } else {
                     System.out.println("Sie findet nichts zu essen und gurrt beleidigt.");
                 }
+                break;
+            case 8:
+                System.out.println("Die Hausmeisterin kontrolliert die Muelltrennung, auch im Blackout.");
+                int answer = chooseOption("Diskutieren (-20 Energie)",
+                        "Bestechen (-1 Nahrung)",
+                        "Wegschleichen (50%: klappt, sonst -15 Gesundheit und verletzt)");
+                if (answer == 1) {
+                    GameActions.changeEnergy(state, -20);
+                    System.out.println("Du verlierst die Diskussion trotzdem. Energie -20.");
+                } else if (answer == 2) {
+                    if (GameActions.removeSupplies(state, GameData.FOOD, 1) == 1) {
+                        System.out.println("Sie nimmt die Nahrung und vergisst dich. Nahrung -1.");
+                    } else {
+                        System.out.println("Du hast nichts zum Bestechen. Du musst trotzdem diskutieren.");
+                        GameActions.changeEnergy(state, -20);
+                        System.out.println("Energie -20.");
+                    }
+                } else if (random.nextInt(2) == 0) {
+                    System.out.println("Du schleichst unbemerkt davon.");
+                } else {
+                    System.out.println("Du stolperst ueber die Biotonne.");
+                    GameActions.injure(state, 15);
+                }
+                break;
+            case 9:
+                System.out.println("Wasserrohrbruch im Stiegenhaus!");
+                if (accept("Vorraete retten (-15 Gesundheit)", "Selber fluechten (-2 Nahrung, durchnaesst)")) {
+                    GameActions.changeHealth(state, -15);
+                    System.out.println("Die Vorraete sind gerettet, du bist es weniger. Gesundheit -15.");
+                } else {
+                    int lost = GameActions.removeSupplies(state, GameData.FOOD, 2);
+                    System.out.println("Du bist in Sicherheit. Nahrung -" + lost + ".");
+                }
+                break;
+            case 10:
+                System.out.println("Du trittst im Dunkeln auf einen Lego-Stein.");
+                GameActions.injure(state, 5);
+                break;
+            case 11:
+                System.out.println("Du stuerzt ueber eine stehende Rolltreppe.");
+                GameActions.injure(state, 10);
+                break;
+            case 12:
+                System.out.println("Off-by-one-Fehler auf der Stiege: Du hast eine Stufe zu viel gezaehlt.");
+                GameActions.injure(state, 8);
+                break;
+            case 13:
+                System.out.println("Ein Hobby-Elektriker testet sein Notstromaggregat. Bumm. Gesundheit -20.");
+                GameActions.changeHealth(state, -20);
+                break;
+            case 14:
+                System.out.println("Ein Uni-Prof haelt trotz Blackout seine Vorlesung, im Freien und mit Kreide");
+                System.out.println("auf dem Asphalt. Du bleibst aus Gewohnheit 90 Minuten stehen.");
+                GameActions.changeEnergy(state, -15);
+                int evaporated = GameActions.removeSupplies(state, GameData.WATER, 1);
+                System.out.println("Energie -15, Wasser -" + evaporated + " (verdunstet).");
                 break;
             default:
                 break;

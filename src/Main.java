@@ -10,13 +10,14 @@ public class Main {
             return;
         }
         GameState state = new GameState();
+        GameActions.startNewDay(state);
         boolean playing = true;
         while (playing && !ConsoleUi.inputClosed
                 && state.health > 0 && state.elapsedHours < GameData.TOTAL_HOURS) {
             ConsoleUi.showLocation(state);
             ConsoleUi.showStatus(state);
             ConsoleUi.showMenu(GameActions.restGain(state));
-            int choice = ConsoleUi.readChoice(0, 8);
+            int choice = ConsoleUi.readChoice(0, 9);
             boolean eventPossible = false;
             switch (choice) {
                 case 1:
@@ -40,6 +41,9 @@ public class Main {
                 case 8:
                     ConsoleUi.showRules();
                     break;
+                case 9:
+                    GameActions.deliverTask(state);
+                    break;
                 case 0:
                     playing = false;
                     break;
@@ -50,6 +54,9 @@ public class Main {
                     && eventPossible && random.nextInt(100) < GameData.EVENT_PERCENT) {
                 GameEvents.triggerRandomEvent(state, random);
             }
+        }
+        if (state.health > 0 && state.elapsedHours == GameData.TOTAL_HOURS) {
+            GameActions.finishRescue(state);
         }
         ConsoleUi.showEnding(state);
     }
