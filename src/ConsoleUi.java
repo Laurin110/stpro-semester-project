@@ -36,15 +36,6 @@ public class ConsoleUi {
         System.out.println("Nach Suchen, Reisen und Rasten: " + GameData.EVENT_PERCENT
                 + "% Chance auf ein Ereignis.");
         System.out.println("Jeder Ort hat ein eigenes Ortsereignis. Ereignisse kosten keine Zeit.");
-        System.out.println("Manche Ereignisse verletzen dich: -" + GameData.INJURY_DAMAGE
-                + " Gesundheit pro Stunde, bis du Medizin nimmst.");
-        System.out.println("Jeder Ort hat hoechstens " + GameData.LOOT_MAX
-                + " Funde. Jeder Fund leert ihn, ueber Nacht kommt 1 nach.");
-        System.out.println("Jeden Tag gibt es einen Auftrag bis 18:00 (Menue 9). Verpasst: -"
-                + GameData.TASK_PENALTY_ENERGY + " Energie.");
-        System.out.println("Finale: An Tag 5 um 24:00 faehrt der Evakuierungszug am Westbahnhof.");
-        System.out.println("Wer woanders ist, wartet " + GameData.LATE_RESCUE_HOURS
-                + " Stunden ohne Versorgung auf den Bus.");
         System.out.println("Inventar, Regeln und abgebrochene Aktionen kosten keine Zeit.");
         System.out.println("Bleibe versorgt; Rasten allein reicht nicht zum Ueberleben.");
     }
@@ -61,8 +52,7 @@ public class ConsoleUi {
         System.out.println(GameData.DESCRIPTIONS[state.location]);
         System.out.println("Bei Fund: Nahrung " + GameData.FIND_WEIGHTS[state.location][GameData.FOOD]
                 + "%, Wasser " + GameData.FIND_WEIGHTS[state.location][GameData.WATER]
-                + "%, Medizin " + GameData.FIND_WEIGHTS[state.location][GameData.MEDICINE] + "%."
-                + " Noch " + state.lootLeft[state.location] + " von " + GameData.LOOT_MAX + " Funden.");
+                + "%, Medizin " + GameData.FIND_WEIGHTS[state.location][GameData.MEDICINE] + "%.");
     }
 
     static void showStatus(GameState state) {
@@ -82,17 +72,6 @@ public class ConsoleUi {
                 + " | Medizin " + state.supplies[GameData.MEDICINE]);
         showWarning("Hunger", state.hunger, "essen");
         showWarning("Durst", state.thirst, "trinken");
-        if (state.injured) {
-            System.out.println("! VERLETZT: -" + GameData.INJURY_DAMAGE + " Gesundheit pro Stunde. Medizin nehmen!");
-        }
-        int day = state.elapsedHours / 24;
-        if (state.taskActive) {
-            System.out.println("Auftrag bis 18:00 (" + GameData.LOCATIONS[GameData.TASK_LOCATIONS[day]] + "): "
-                    + GameData.TASK_TEXTS[day]);
-        }
-        if (day == GameData.TOTAL_DAYS - 1) {
-            System.out.println("Finale: Um 24:00 faehrt der Evakuierungszug am Westbahnhof!");
-        }
     }
 
     // Warnt rechtzeitig, bevor Hunger oder Durst Gesundheit kosten.
@@ -125,7 +104,7 @@ public class ConsoleUi {
         System.out.println("4 - Trinken (1 h, 1 Wasser, -" + GameData.WATER_EFFECT + " Durst)");
         System.out.println("5 - Medizin nehmen (1 h, 1 Medizin, +" + GameData.MEDICINE_EFFECT + " Gesundheit)");
         System.out.println("6 - Rasten (" + GameData.REST_HOURS + " h, +" + restGain + " Energie)");
-        System.out.println("7 - Inventar    8 - Regeln    9 - Auftrag abgeben    0 - Spiel beenden");
+        System.out.println("7 - Inventar    8 - Regeln    0 - Spiel beenden");
     }
 
     static int readChoice(int minimum, int maximum) {
@@ -158,14 +137,10 @@ public class ConsoleUi {
             showFrame("NIEDERLAGE");
             System.out.println("Gesundheit auf 0. Du hast " + state.elapsedHours + " Stunden ueberstanden.");
             System.out.println("Tipp: Trinke und iss fruehzeitig; suche gezielt und nutze Medizin.");
-        } else if (state.evacuated) {
-            showFrame("SIEG - EVAKUIERT!");
-            System.out.println("Du sitzt im Evakuierungszug. Fuenf Tage sind ueberstanden!");
+        } else if (state.elapsedHours == GameData.TOTAL_HOURS) {
+            showFrame("SIEG - WIEN HAT DICH WIEDER!");
+            System.out.println("Fuenf Tage sind ueberstanden. Die Rettung erreicht Wien!");
             System.out.println("Du hast mit " + state.health + " Gesundheit ueberlebt. Zeit fuer eine Melange.");
-        } else if (state.elapsedHours >= GameData.TOTAL_HOURS) {
-            showFrame("SIEG - KNAPP GERETTET");
-            System.out.println("Der Ersatzbus hat dich doch noch abgeholt.");
-            System.out.println("Du hast mit " + state.health + " Gesundheit ueberlebt. Naechstes Mal: Westbahnhof!");
         } else {
             showFrame("SPIEL BEENDET");
             if (inputClosed) {
@@ -178,9 +153,7 @@ public class ConsoleUi {
 
     static void showStatistics(GameState state) {
         showFrame("STATISTIK");
-        System.out.printf("Ueberlebt:     %d von %d Stunden%n", Math.min(state.elapsedHours, GameData.TOTAL_HOURS),
-                GameData.TOTAL_HOURS);
-        System.out.printf("Auftraege:     %d von %d erledigt%n", state.tasksDone, GameData.TOTAL_DAYS);
+        System.out.printf("Ueberlebt:     %d von %d Stunden%n", state.elapsedHours, GameData.TOTAL_HOURS);
         System.out.printf("Suchen:        %d (davon %d erfolgreich)%n", state.searchCount, state.successfulSearches);
         System.out.printf("Ereignisse:    %d%n", state.eventCount);
         System.out.printf("Besuchte Orte: %d von %d%n", countVisited(state.visited), GameData.LOCATIONS.length);
@@ -195,26 +168,21 @@ public class ConsoleUi {
         System.out.println("Punkte: " + score + " - Rang: " + rankName(score));
     }
 
-    // Punkte: 1 je ueberlebte Stunde, 10 je besuchtem Ort, Bonus je Auftrag,
-    // bei Rettung die restliche Gesundheit und fuer den Zug ein Zusatzbonus.
+    // Punkte: 1 je ueberlebte Stunde, 10 je besuchtem Ort und bei Rettung die restliche Gesundheit.
     static int calculateScore(GameState state) {
-        int score = Math.min(state.elapsedHours, GameData.TOTAL_HOURS) + 10 * countVisited(state.visited)
-                + GameData.TASK_BONUS * state.tasksDone;
-        if (state.health > 0 && state.elapsedHours >= GameData.TOTAL_HOURS) {
+        int score = state.elapsedHours + 10 * countVisited(state.visited);
+        if (state.health > 0 && state.elapsedHours == GameData.TOTAL_HOURS) {
             score += state.health;
-        }
-        if (state.health > 0 && state.evacuated) {
-            score += GameData.EVACUATION_BONUS;
         }
         return score;
     }
 
     static String rankName(int score) {
-        if (score >= 300) {
+        if (score >= 240) {
             return "Blackout-Legende";
-        } else if (score >= 230) {
+        } else if (score >= 180) {
             return "Graetzl-Held";
-        } else if (score >= 150) {
+        } else if (score >= 120) {
             return "Ueberlebenskuenstler";
         }
         return "Hat's probiert";

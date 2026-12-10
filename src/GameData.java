@@ -13,7 +13,7 @@ public class GameData {
 
     // Stuendlicher Bedarf und Schaden ab der kritischen Grenze
     static final int HUNGER_PER_HOUR = 3;
-    static final int THIRST_PER_HOUR = 5;
+    static final int THIRST_PER_HOUR = 4;
     static final int CRITICAL_LEVEL = 80;
     static final int WARNING_LEVEL = 65;
     static final int HUNGER_DAMAGE = 2;
@@ -22,48 +22,18 @@ public class GameData {
     // Kosten und Wirkung der Aktionen
     static final int SEARCH_HOURS = 2;
     static final int SEARCH_ENERGY = 12;
-    static final int SEARCH_SUCCESS_PERCENT = 60;
+    static final int SEARCH_SUCCESS_PERCENT = 70;
     static final int TRAVEL_HOURS = 1;
     static final int TRAVEL_ENERGY = 8;
-    static final int FOOD_EFFECT = 30;
-    static final int WATER_EFFECT = 40;
+    static final int FOOD_EFFECT = 35;
+    static final int WATER_EFFECT = 45;
     static final int MEDICINE_EFFECT = 30;
     static final int REST_HOURS = 4;
     static final int REST_GAIN_HOME = 50;
     static final int REST_GAIN_OUTSIDE = 35;
-    static final int EVENT_PERCENT = 30;
-
-    // Verletzung: kostet jede Stunde Gesundheit, bis Medizin genommen wird
-    static final int INJURY_DAMAGE = 1;
-
-    // Begrenzte Beute: jeder erfolgreiche Fund leert den Ort, ueber Nacht kommt 1 Fund nach
-    static final int LOOT_MAX = 2;
-
-    // Tagesauftraege: Index = Tag - 1. Abgabe bis 18:00 am jeweiligen Ort.
-    static final int TASK_DEADLINE_HOUR = 18;
-    static final int TASK_PENALTY_ENERGY = 15;
-    static final String[] TASK_TEXTS = {
-        "Frau Novak braucht 2 Wasser fuer die Katze.",
-        "Der Losbudenbesitzer im Prater will 2 Nahrung.",
-        "Die Apothekerin braucht 2 Wasser fuer Medikamente, die gekuehlt werden muessen.",
-        "Dein Tutor an der FH braucht 1 Medizin.",
-        "Der Schaffner am Westbahnhof will 2 Nahrung."
-    };
-    static final int[] TASK_LOCATIONS = {0, 1, 3, 4, 6};
-    static final int[] TASK_SUPPLIES = {WATER, FOOD, WATER, MEDICINE, FOOD};
-    static final int[] TASK_AMOUNTS = {2, 2, 2, 1, 2};
-    static final int[] TASK_REWARD_SUPPLIES = {MEDICINE, WATER, MEDICINE, FOOD, WATER};
-    static final int[] TASK_REWARD_AMOUNTS = {1, 3, 2, 3, 3};
-
-    // Finale: Wer um 24:00 an Tag 5 nicht am Westbahnhof ist, wartet ohne Versorgung auf den Bus.
-    static final int LATE_RESCUE_HOURS = 12;
-
-    // Zusatzpunkte fuer die Abschlussstatistik
-    static final int EVACUATION_BONUS = 30;
-    static final int TASK_BONUS = 15;
+    static final int EVENT_PERCENT = 25;
 
     static final int HOME = 0;
-    static final int WESTBAHNHOF = 6;
     static final String[] LOCATIONS = {
         "Wohnung", "Prater", "Supermarkt", "Apotheke",
         "FH Technikum Wien", "Donauinsel", "Westbahnhof"
